@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Subscription | BillTrack</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1e293b;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button, a {
+            display: inline-block;
+            padding: 11px 16px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #16a34a;
+        }
+
+        a {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Add New Subscription</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>Subscription Name</label>
+        <input
+            type="text"
+            name="name"
+            placeholder="Example: Netflix"
+            required
+        >
+
+        <label>Category</label>
+        <input
+            type="text"
+            name="category"
+            placeholder="Example: Entertainment"
+            required
+        >
+
+        <label>Amount (₹)</label>
+        <input
+            type="number"
+            name="amount"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter amount"
+            required
+        >
+
+        <label>Billing Frequency</label>
+        <select name="frequency" required>
+            <option value="Monthly">Monthly</option>
+            <option value="Yearly">Yearly</option>
+        </select>
+
+        <label>Next Renewal Date</label>
+        <input
+            type="date"
+            name="next_renewal"
+            required
+        >
+
+        <br>
+
+        <button type="submit">Save Subscription</button>
+
+        <a href="{% url 'subscription_list' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

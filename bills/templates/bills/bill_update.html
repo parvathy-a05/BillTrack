@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Bill</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        input, select, button { {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background: #2980b9;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Bill</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Bill Name</label>
+            <input type="text" name="name"
+                   value="{{ bill.name }}" required>
+
+            <label>Category</label>
+            <input type="text" name="category"
+                   value="{{ bill.category }}" required>
+
+            <label>Amount (₹)</label>
+            <input type="number" name="amount"
+                   value="{{ bill.amount }}"
+                   min="0.01" step="0.01" required>
+
+            <label>Due Date</label>
+            <input type="date" name="due_date"
+                   value="{{ bill.due_date|date:'Y-m-d' }}"
+                   required>
+                   <label>Payment Status</label>
+
+<select name="status" required>
+    <option value="Unpaid"
+        {% if bill.status == "Unpaid" %}selected{% endif %}>
+        Unpaid
+    </option>
+
+    <option value="Paid"
+        {% if bill.status == "Paid" %}selected{% endif %}>
+        Paid
+    </option>
+</select>
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <a href="{% url 'bill_list' %}">Back to Bills</a>
+    </div>
+</body>
+</html>

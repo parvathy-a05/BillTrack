@@ -1,0 +1,1192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | BillTrack</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+        }
+
+        /* Navigation */
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: #60a5fa;
+        }
+
+        /* Main container */
+
+        .container {
+            width: 88%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        /* Welcome section */
+
+        .welcome {
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15);
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #dbeafe;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .profile {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            margin-top: 12px;
+        }
+
+        .welcome-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .add-btn {
+            background: white;
+            color: #1d4ed8;
+        }
+
+        .view-btn {
+            background: #172554;
+            color: white;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Section headings */
+
+        .section-heading {
+            margin: 35px 0 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* Dashboard cards */
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            border: 1px solid #e8edf5;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+        }
+
+        .card-label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .card-value {
+            font-size: 27px;
+            font-weight: 800;
+            color: #1e293b;
+            overflow-wrap: anywhere;
+        }
+
+        .card-note {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .total-card {
+            border-top: 4px solid #3b82f6;
+        }
+
+        .expense-card {
+            border-top: 4px solid #8b5cf6;
+        }
+
+        .paid-card {
+            border-top: 4px solid #22c55e;
+        }
+
+        .unpaid-card {
+            border-top: 4px solid #ef4444;
+        }
+
+        /* Overdue notification */
+
+        .overdue-card {
+            margin-top: 18px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 12px;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .overdue-card strong {
+            color: #c2410c;
+            font-size: 15px;
+        }
+
+        .overdue-card span {
+            color: #9a3412;
+            font-size: 13px;
+        }
+
+        /* Analytics charts */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            padding: 23px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .chart-card p {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .chart-empty {
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Bills containers */
+
+        .bills-container {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            border: 1px solid #e8edf5;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th {
+            text-align: left;
+            color: #64748b;
+            background: #f8fafc;
+            padding: 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .bill-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .amount {
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-unpaid {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        /* Upcoming bills */
+
+        .upcoming-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 5px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .upcoming-item:last-child {
+            border-bottom: none;
+        }
+
+        .upcoming-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .upcoming-category {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .upcoming-date {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .upcoming-amount {
+            font-weight: 700;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        /* LAB 8: Monthly Budget Planner */
+
+        .budget-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .budget-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            border: 1px solid #e8edf5;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+        }
+
+        .budget-card h3 {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .budget-card h2 {
+            font-size: 23px;
+            color: #1e293b;
+            overflow-wrap: anywhere;
+        }
+
+        .budget-progress {
+            width: 100%;
+            height: 13px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 22px;
+        }
+
+        .budget-progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .budget-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .budget-message {
+            margin-top: 17px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .budget-safe {
+            color: #15803d;
+        }
+
+        .budget-warning {
+            color: #dc2626;
+        }
+
+        .budget-section-container {
+            background: white;
+            border-radius: 14px;
+            padding: 23px;
+            border: 1px solid #e8edf5;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        /* Responsive design */
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .budget-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 92%;
+            }
+
+            .navbar {
+                padding: 18px 5%;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+
+            .dashboard,
+            .budget-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .card-value {
+                font-size: 24px;
+            }
+
+            .welcome-actions {
+                width: 100%;
+            }
+
+            .overdue-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .chart-wrapper {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <div class="brand">
+            Bill<span>Track.</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Dashboard</a>
+            <a href="{% url 'bill_list' %}">My Bills</a>
+            <a href="{% url 'budget_create' %}">Monthly Budget</a>
+            <a href="{% url 'subscription_list' %}">Subscriptions</a>
+            <a href="{% url 'profile' %}">My Profile</a>
+        </div>
+
+    </nav>
+
+
+    <main class="container">
+
+        <!-- Welcome Section -->
+
+        <section class="welcome">
+
+            <div>
+
+                <h1>Welcome back, {{ username }}!</h1>
+
+                <p>
+                    Here's an overview of your bills and expenses.
+                    Stay organised and manage your payments easily.
+                </p>
+
+                {% if user.is_authenticated and user.profile.image %}
+                    <img
+                        src="{{ user.profile.image.url }}"
+                        alt="Profile Picture"
+                        class="profile"
+                    >
+                {% endif %}
+
+                <p>Logged in as {{ user.username }}</p>
+
+            </div>
+
+            <div class="welcome-actions">
+
+                <a href="{% url 'bill_create' %}" class="btn add-btn">
+                    + Add New Bill
+                </a>
+
+                <a href="/bills/" class="btn add-btn">
+                    View All Bills
+                </a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn logout-btn">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- Dashboard Overview -->
+
+        <section>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Dashboard Overview</h2>
+                    <p>Track your financial activity at a glance.</p>
+                </div>
+            </div>
+
+            <div class="dashboard">
+
+                <div class="card total-card">
+                    <div class="card-label">TOTAL BILLS</div>
+                    <div class="card-value">{{ total_bills }}</div>
+                    <div class="card-note">Bills recorded</div>
+                </div>
+
+                <div class="card expense-card">
+                    <div class="card-label">TOTAL EXPENSES</div>
+                    <div class="card-value">
+                        ₹{{ total_expenses|default:0|floatformat:2 }}
+                    </div>
+                    <div class="card-note">Total bill amount</div>
+                </div>
+
+                <div class="card paid-card">
+                    <div class="card-label">PAID BILLS</div>
+                    <div class="card-value">{{ paid_bills }}</div>
+                    <div class="card-note">Successfully paid</div>
+                </div>
+
+                <div class="card unpaid-card">
+                    <div class="card-label">UNPAID BILLS</div>
+                    <div class="card-value">{{ unpaid_bills }}</div>
+                    <div class="card-note">Payments pending</div>
+                </div>
+
+            </div>
+
+            <!-- Overdue bills alert -->
+
+            <div class="overdue-card">
+                <div>
+                    <strong>Overdue Payments</strong>
+                    <p>
+                        <span>
+                            You have {{ overdue_bills }} overdue unpaid bill(s).
+                        </span>
+                    </p>
+                </div>
+
+                <a href="{% url 'bill_list' %}" class="btn view-btn">
+                    View Bills
+                </a>
+            </div>
+
+        </section>
+
+
+        <!-- LAB 8: Monthly Budget Planner -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Monthly Budget Planner</h2>
+                    <p>
+                        Monitor your monthly spending and stay within your budget.
+                    </p>
+                </div>
+
+                <a href="{% url 'budget_create' %}" class="btn view-btn">
+                    {% if monthly_budget %}
+                        Update Budget
+                    {% else %}
+                        Set Budget
+                    {% endif %}
+                </a>
+
+            </div>
+
+            <div class="budget-section-container">
+
+                {% if monthly_budget %}
+
+                    <div class="budget-cards">
+
+                        <div class="budget-card">
+                            <h3>MONTHLY BUDGET</h3>
+                            <h2>
+                                ₹{{ monthly_budget.amount|floatformat:2 }}
+                            </h2>
+                        </div>
+
+                        <div class="budget-card">
+                            <h3>AMOUNT SPENT</h3>
+                            <h2>
+                                ₹{{ monthly_expenses|floatformat:2 }}
+                            </h2>
+                        </div>
+
+                        <div class="budget-card">
+                            <h3>REMAINING BUDGET</h3>
+                            <h2>
+                                ₹{{ budget_remaining|floatformat:2 }}
+                            </h2>
+                        </div>
+
+                    </div>
+
+                    <div class="budget-progress">
+
+                        <div
+                            class="budget-progress-fill"
+                            style="width: {% if budget_percentage > 100 %}100{% else %}{{ budget_percentage }}{% endif %}%;">
+                        </div>
+
+                    </div>
+
+                    <div class="budget-info">
+
+                        <span>
+                            Budget used:
+                            {{ budget_percentage|floatformat:1 }}%
+                        </span>
+
+                        <span>
+                            {{ monthly_budget.get_month_display }}
+                            {{ monthly_budget.year }}
+                        </span>
+
+                    </div>
+
+                    {% if budget_remaining < 0 %}
+
+                        <p class="budget-message budget-warning">
+                            Warning! You have exceeded your monthly budget by
+                            ₹{{ budget_remaining|stringformat:"s"|slice:"1:" }}.
+                        </p>
+
+                    {% else %}
+
+                        <p class="budget-message budget-safe">
+                            Great! You are within your monthly budget.
+                        </p>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="empty">
+                        <h3>No Monthly Budget Set</h3>
+
+                        <p style="margin-top: 10px;">
+                            You haven't created a budget for this month yet.
+                            Set a monthly budget to start tracking your expenses.
+                        </p>
+
+                        <a
+                            href="{% url 'budget_create' %}"
+                            class="btn view-btn"
+                            style="margin-top: 18px;"
+                        >
+                            + Set Monthly Budget
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Expense Analytics -->
+
+        <section>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Expense Analytics</h2>
+                    <p>Understand your spending patterns visually.</p>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+
+                <!-- Monthly Expense Chart -->
+
+                <div class="chart-card">
+
+                    <h3>Monthly Expenses</h3>
+
+                    <p>
+                        Bill amounts grouped by due date for the last six months.
+                    </p>
+
+                    {% if monthly_totals %}
+                        <div class="chart-wrapper">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="chart-empty">
+                            No monthly expense data available.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Category Expense Chart -->
+
+                <div class="chart-card">
+
+                    <h3>Category-wise Expenses</h3>
+
+                    <p>Understand where your money is allocated.</p>
+
+                    {% if category_totals %}
+                        <div class="chart-wrapper">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="chart-empty">
+                            No category data available.
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Upcoming Bills -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Upcoming Bills</h2>
+                    <p>Your next five unpaid payments.</p>
+                </div>
+
+                <a href="{% url 'bill_list' %}" class="btn view-btn">
+                    View All
+                </a>
+
+            </div>
+
+            <div class="bills-container">
+
+                {% for bill in upcoming_bills %}
+
+                    <div class="upcoming-item">
+
+                        <div>
+                            <div class="upcoming-name">
+                                {{ bill.name }}
+                            </div>
+
+                            <div class="upcoming-category">
+                                {{ bill.category }}
+                            </div>
+
+                            <div class="upcoming-date">
+                                Due: {{ bill.due_date|date:"d M Y" }}
+                            </div>
+                        </div>
+
+                        <div class="upcoming-amount">
+                            ₹{{ bill.amount|floatformat:2 }}
+                            <div class="status status-unpaid">
+                                Unpaid
+                            </div>
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty">
+                        No upcoming unpaid bills. You're all caught up!
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Upcoming Subscription Renewals -->
+
+        <section>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Upcoming Subscription Renewals</h2>
+                    <p>
+                        Track your active subscriptions renewing within the next 30 days.
+                    </p>
+                </div>
+
+                <a href="{% url 'subscription_list' %}" class="btn view-btn">
+                    View All
+                </a>
+            </div>
+
+            <div class="bills-container">
+
+                {% for subscription in upcoming_subscriptions %}
+
+                    <div class="upcoming-item">
+
+                        <div>
+                            <div class="upcoming-name">
+                                {{ subscription.name }}
+                            </div>
+
+                            <div class="upcoming-category">
+                                {{ subscription.category }} · {{ subscription.frequency }}
+                            </div>
+
+                            <div class="upcoming-date">
+                                Renewal: {{ subscription.next_renewal|date:"d M Y" }}
+                            </div>
+
+                            {% if subscription in urgent_renewals %}
+                                <span class="status status-unpaid">
+                                    Due within 7 days
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="upcoming-amount">
+                            ₹{{ subscription.amount|floatformat:2 }}
+                            <div class="status status-paid">
+                                Active
+                            </div>
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty">
+                        No upcoming subscription renewals in the next 30 days.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Recent Transactions -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Your latest five recorded bills.</p>
+                </div>
+
+                <a href="{% url 'bill_list' %}" class="btn view-btn">
+                    View All
+                </a>
+
+            </div>
+
+            <div class="bills-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Bill Name</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for bill in bills %}
+
+                            <tr>
+                                <td class="bill-name">{{ bill.name }}</td>
+                                <td>{{ bill.category }}</td>
+                                <td class="amount">
+                                    ₹{{ bill.amount }}
+                                </td>
+                                <td>{{ bill.due_date|date:"d M Y" }}</td>
+
+                                <td>
+                                    {% if bill.status == "Paid" %}
+                                        <span class="status status-paid">
+                                            Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="status status-unpaid">
+                                            Unpaid
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    No bills available. Add your first bill!
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="footer">
+        © 2026 BillTrack. All rights reserved.
+        <br><br>
+        Bill & Subscription Manager
+    </footer>
+
+
+    <!-- Django data for Chart.js -->
+
+    {{ monthly_labels|json_script:"monthly-labels" }}
+    {{ monthly_totals|json_script:"monthly-totals" }}
+
+    {{ category_labels|json_script:"category-labels" }}
+    {{ category_totals|json_script:"category-totals" }}
+
+
+    <!-- Chart.js scripts -->
+
+    <script>
+
+        const monthlyLabels = JSON.parse(
+            document.getElementById("monthly-labels").textContent
+        );
+
+        const monthlyTotals = JSON.parse(
+            document.getElementById("monthly-totals").textContent
+        );
+
+        const categoryLabels = JSON.parse(
+            document.getElementById("category-labels").textContent
+        );
+
+        const categoryTotals = JSON.parse(
+            document.getElementById("category-totals").textContent
+        );
+
+
+        // Monthly expenses bar chart
+
+        const monthlyCanvas = document.getElementById("monthlyChart");
+
+        if (monthlyCanvas) {
+
+            new Chart(monthlyCanvas, {
+
+                type: "bar",
+
+                data: {
+                    labels: monthlyLabels,
+
+                    datasets: [{
+                        label: "Expenses (₹)",
+                        data: monthlyTotals,
+                        backgroundColor: "#3b82f6",
+                        borderRadius: 7,
+                        maxBarThickness: 45
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return "₹" + value;
+                                }
+                            }
+                        }
+                    }
+                }
+
+            });
+
+        }
+
+
+        // Category-wise doughnut chart
+
+        const categoryCanvas = document.getElementById("categoryChart");
+
+        if (categoryCanvas) {
+
+            new Chart(categoryCanvas, {
+
+                type: "doughnut",
+
+                data: {
+                    labels: categoryLabels,
+
+                    datasets: [{
+                        data: categoryTotals,
+
+                        backgroundColor: [
+                            "#3b82f6",
+                            "#8b5cf6",
+                            "#22c55e",
+                            "#f59e0b",
+                            "#ef4444",
+                            "#06b6d4",
+                            "#ec4899",
+                            "#64748b"
+                        ],
+
+                        borderWidth: 2,
+                        borderColor: "#ffffff"
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add New Bill</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        input, select {
+            width: 95%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: green;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: darkgreen;
+        }
+
+        a {
+            margin-left: 10px;
+        }
+
+        .dashboard-btn {
+            display: inline-block;
+            background: #1e293b;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 0 0 20px 0;
+        }
+
+        .dashboard-btn:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'home' %}" class="dashboard-btn">
+        ← Back to Dashboard
+    </a>
+
+    <h2>Add New Bill</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Bill Name</label>
+        <input type="text" name="name" required>
+
+        <label>Category</label>
+        <input type="text" name="category" required>
+
+        <label>Amount</label>
+        <input type="number" name="amount" step="0.01" min="0.01" required>
+
+        <label>Due Date</label>
+        <input type="date" name="due_date" required>
+
+        <label>Payment Status</label>
+
+        <select name="status" required>
+            <option value="Unpaid" selected>Unpaid</option>
+            <option value="Paid">Paid</option>
+        </select>
+
+        <button type="submit">Save Bill</button>
+
+        <a href="{% url 'bill_list' %}">Cancel</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

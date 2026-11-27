@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Bills | BillTrack</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1e293b;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .blue { background: #2563eb; }
+        .green { background: #16a34a; }
+        .gray { background: #64748b; }
+        .red { background: #dc2626; }
+
+        .filters {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .filter-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .paid {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .unpaid {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .pagination {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .pagination a {
+            display: inline-block;
+            padding: 8px 13px;
+            margin: 3px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .pagination span {
+            padding: 8px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 650px) {
+            body { padding: 12px; }
+            .container { padding: 15px; }
+            .filter-grid { grid-template-columns: 1fr; }
+            table { font-size: 12px; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Bills</h1>
+
+    <div class="top-buttons">
+        <a href="{% url 'home' %}" class="btn blue">
+            Dashboard
+        </a>
+
+        <a href="{% url 'bill_create' %}" class="btn green">
+            + Add New Bill
+        </a>
+    </div>
+
+    <!-- SEARCH AND FILTER SECTION -->
+
+    <div class="filters">
+
+        <h3>Search and Filter Bills</h3>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label>Search by name or category</label>
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="Search bills..."
+                        value="{{ search_query }}"
+                    >
+                </div>
+
+                <div>
+                    <label>Payment Status</label>
+                    <select name="status">
+                        <option value="">All Statuses</option>
+
+                        <option value="Paid"
+                            {% if status_filter == "Paid" %}selected{% endif %}>
+                            Paid
+                        </option>
+
+                        <option value="Unpaid"
+                            {% if status_filter == "Unpaid" %}selected{% endif %}>
+                            Unpaid
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Category</label>
+                    <select name="category">
+
+                        <option value="">All Categories</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category }}"
+                                {% if category_filter == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Sort By</label>
+                    <select name="sort">
+
+                        <option value="due_date"
+                            {% if sort_by == "due_date" %}selected{% endif %}>
+                            Due Date (Oldest First)
+                        </option>
+
+                        <option value="-due_date"
+                            {% if sort_by == "-due_date" %}selected{% endif %}>
+                            Due Date (Newest First)
+                        </option>
+
+                        <option value="amount"
+                            {% if sort_by == "amount" %}selected{% endif %}>
+                            Amount (Low to High)
+                        </option>
+
+                        <option value="-amount"
+                            {% if sort_by == "-amount" %}selected{% endif %}>
+                            Amount (High to Low)
+                        </option>
+
+                        <option value="name"
+                            {% if sort_by == "name" %}selected{% endif %}>
+                            Name (A to Z)
+                        </option>
+
+                        <option value="-name"
+                            {% if sort_by == "-name" %}selected{% endif %}>
+                            Name (Z to A)
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-buttons">
+
+                <button type="submit" class="btn blue">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'bill_list' %}" class="btn gray">
+                    Clear Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- BILL TABLE -->
+
+    <h3>Bill Records</h3>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Bill Name</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for bill in page_obj %}
+
+            <tr>
+                <td>{{ bill.name }}</td>
+                <td>{{ bill.category }}</td>
+                <td>₹{{ bill.amount }}</td>
+                <td>{{ bill.due_date }}</td>
+
+                <td>
+                    {% if bill.status == "Paid" %}
+                        <span class="paid">Paid</span>
+                    {% else %}
+                        <span class="unpaid">Unpaid</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="{% url 'bill_update' bill.id %}">
+                        Edit
+                    </a>
+
+                    |
+
+                    <a href="{% url 'bill_delete' bill.id %}">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6" class="empty">
+                    No bills found. Try changing your search or filters.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <!-- PAGINATION -->
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&category={{ category_filter|urlencode }}&sort={{ sort_by|urlencode }}&page=1">
+                First
+            </a>
+
+            <a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&category={{ category_filter|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&category={{ category_filter|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+            <a href="?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&category={{ category_filter|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                Last
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Subscriptions | BillTrack</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1e293b;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .blue {
+            background: #2563eb;
+        }
+
+        .green {
+            background: #16a34a;
+        }
+
+        /* Table */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 18px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 15px;
+        }
+
+        td {
+            color: #334155;
+        }
+
+        /* Subscription Status Badges */
+
+        .subscription-status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .active-status {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .cancelled-status {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Action Buttons */
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+
+        .edit-btn,
+        .cancel-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 85px;
+            padding: 9px 16px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.2;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+            color: white;
+            border: 1px solid #2563eb;
+        }
+
+        .edit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-btn {
+            background: #dc2626;
+            color: white;
+            border: 1px solid #dc2626;
+        }
+
+        .cancel-btn:hover {
+            background: #b91c1c;
+        }
+
+        /* Empty Message */
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Subscriptions</h1>
+
+    <div class="top">
+
+        <a href="{% url 'home' %}" class="btn blue">
+            Dashboard
+        </a>
+
+        <a href="{% url 'subscription_create' %}" class="btn green">
+            + Add Subscription
+        </a>
+
+    </div>
+
+    <h3>Subscription Records</h3>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Frequency</th>
+                    <th>Next Renewal</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for subscription in subscriptions %}
+
+                <tr>
+
+                    <td>{{ subscription.name }}</td>
+
+                    <td>{{ subscription.category }}</td>
+
+                    <td>
+                        ₹{{ subscription.amount|floatformat:2 }}
+                    </td>
+
+                    <td>{{ subscription.frequency }}</td>
+
+                    <td>
+                        {{ subscription.next_renewal|date:"d M Y" }}
+                    </td>
+
+                    <!-- Status Badge -->
+
+                    <td>
+                        {% if subscription.status == "Active" %}
+
+                            <span class="subscription-status active-status">
+                                Active
+                            </span>
+
+                        {% else %}
+
+                            <span class="subscription-status cancelled-status">
+                                Cancelled
+                            </span>
+
+                        {% endif %}
+                    </td>
+
+                    <!-- Action Buttons -->
+
+                    <td>
+
+                        <div class="action-buttons">
+
+                            <a href="{% url 'subscription_update' subscription.id %}"
+                               class="edit-btn">
+                                Edit
+                            </a>
+
+                            {% if subscription.status == "Active" %}
+
+                            <form method="POST"
+                                  action="{% url 'subscription_cancel' subscription.id %}"
+                                  onsubmit="return confirm('Are you sure you want to cancel this subscription?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="cancel-btn">
+                                    Cancel
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        No subscriptions added yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
