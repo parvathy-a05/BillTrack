@@ -53,6 +53,7 @@ def logout_view(request):
         return redirect("login")
 
     return redirect("home")
+
 @login_required(login_url='login')
 def profile_view(request):
 
@@ -67,7 +68,13 @@ def profile_view(request):
 
         if form.is_valid():
             form.save()
+            messages.success(
+                request,
+                "Profile picture updated successfully!"
+            )
             return redirect('profile')
+        else:
+            messages.error(request, form.errors)
 
     else:
         form = ProfileForm(instance=profile)
