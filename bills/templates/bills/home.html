@@ -541,6 +541,174 @@
                 height: 240px;
             }
         }
+
+/* ==================================
+   BILLTRACK - PREMIUM DARK THEME
+================================== */
+
+body {
+    background: #0b1120 !important;
+    color: #e2e8f0 !important;
+}
+
+.navbar {
+    background: #111827 !important;
+    border-bottom: 1px solid #263449;
+}
+
+.brand {
+    color: #f8fafc !important;
+}
+
+.brand span {
+    color: #38bdf8 !important;
+}
+
+.nav-links a {
+    color: #cbd5e1 !important;
+    transition: 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: #38bdf8 !important;
+}
+
+.welcome,
+.card,
+.chart-card,
+.bills-container,
+.budget-section-container,
+.budget-card {
+    background: #151f30 !important;
+    border: 1px solid #263449 !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.welcome h1,
+.section-heading h2,
+.chart-card h3,
+.budget-card h2,
+.bill-name,
+.upcoming-name {
+    color: #f8fafc !important;
+}
+
+.welcome p,
+.section-heading p,
+.card-note,
+.card-label,
+.chart-card p,
+.budget-card h3,
+.upcoming-category,
+.upcoming-date {
+    color: #94a3b8 !important;
+}
+
+.card-value,
+.amount,
+.upcoming-amount {
+    color: #e2e8f0 !important;
+}
+
+.overdue-card {
+    background: #321d25 !important;
+    border: 1px solid #713044 !important;
+    color: #fecdd3 !important;
+}
+
+.income-card {
+    border-top: 4px solid #06b6d4;
+}
+.btn {
+    transition: all 0.2s ease;
+}
+
+.add-btn,
+.view-btn {
+    background: #2563eb !important;
+    color: white !important;
+    border: none !important;
+}
+
+.add-btn:hover,
+.view-btn:hover {
+    background: #1d4ed8 !important;
+    transform: translateY(-2px);
+}
+
+.logout-btn {
+    background: #7f1d1d !important;
+    color: white !important;
+}
+
+.chart-wrapper {
+    color: #cbd5e1;
+}
+
+table {
+    color: #e2e8f0 !important;
+}
+
+th {
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+td {
+    border-bottom: 1px solid #263449 !important;
+    color: #cbd5e1 !important;
+}
+
+tr:last-child td {
+    border-bottom: none !important;
+}
+
+.budget-progress {
+    background: #293548 !important;
+}
+
+.budget-progress-fill {
+    background: linear-gradient(90deg, #2563eb, #38bdf8) !important;
+}
+
+.budget-safe {
+    color: #4ade80 !important;
+}
+
+.budget-warning {
+    color: #fb7185 !important;
+}
+
+.upcoming-item {
+    border-bottom: 1px solid #263449 !important;
+}
+
+.empty,
+.chart-empty {
+    color: #94a3b8 !important;
+}
+
+.status-paid {
+    background: #14532d !important;
+    color: #86efac !important;
+}
+
+.status-unpaid {
+    background: #7f1d1d !important;
+    color: #fecaca !important;
+}
+
+.footer {
+    color: #64748b !important;
+}
+
+@media (max-width: 600px) {
+    .nav-links {
+        gap: 12px;
+    }
+}
+
     </style>
 </head>
 
@@ -557,6 +725,7 @@
         <div class="nav-links">
             <a href="{% url 'home' %}">Dashboard</a>
             <a href="{% url 'bill_list' %}">My Bills</a>
+            <a href="{% url 'income_list' %}">Income</a>
             <a href="{% url 'budget_create' %}">Monthly Budget</a>
             <a href="{% url 'subscription_list' %}">Subscriptions</a>
             <a href="{% url 'profile' %}">My Profile</a>
@@ -590,26 +759,32 @@
 
                 <p>Logged in as {{ user.username }}</p>
 
-            </div>
+           <div class="welcome-actions">
 
-            <div class="welcome-actions">
+    <a href="{% url 'bill_create' %}" class="btn add-btn">
+        + Add New Bill
+    </a>
 
-                <a href="{% url 'bill_create' %}" class="btn add-btn">
-                    + Add New Bill
-                </a>
+    <a href="{% url 'income_create' %}" class="btn add-btn">
+        + Add Income
+    </a>
 
-                <a href="/bills/" class="btn add-btn">
-                    View All Bills
-                </a>
+    <a href="{% url 'income_list' %}" class="btn view-btn">
+        View Income
+    </a>
 
-                <form method="POST" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn logout-btn">
-                        Logout
-                    </button>
-                </form>
+    <a href="{% url 'subscription_create' %}" class="btn view-btn">
+        + Add Subscription
+    </a>
 
-            </div>
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn logout-btn">
+            Logout
+        </button>
+    </form>
+
+</div>
 
         </section>
 
@@ -625,21 +800,30 @@
                 </div>
             </div>
 
-            <div class="dashboard">
+            
 
-                <div class="card total-card">
-                    <div class="card-label">TOTAL BILLS</div>
-                    <div class="card-value">{{ total_bills }}</div>
-                    <div class="card-note">Bills recorded</div>
-                </div>
+                <div class="dashboard">
 
-                <div class="card expense-card">
-                    <div class="card-label">TOTAL EXPENSES</div>
-                    <div class="card-value">
-                        ₹{{ total_expenses|default:0|floatformat:2 }}
-                    </div>
-                    <div class="card-note">Total bill amount</div>
-                </div>
+    <div class="card total-card">
+        <div class="card-label">TOTAL BILLS</div>
+        <div class="card-value">{{ total_bills }}</div>
+        <div class="card-note">Bills recorded</div>
+    </div>
+
+    <div class="card expense-card">
+        <div class="card-label">TOTAL EXPENSES</div>
+        <div class="card-value">
+            ₹{{ total_expenses|default:0|floatformat:2 }}
+        </div>
+        <div class="card-note">Total bill amount</div>
+    </div>
+        <div class="card income-card">
+        <div class="card-label">TOTAL INCOME</div>
+        <div class="card-value">
+            ₹{{ total_income|default:0|floatformat:2 }}
+        </div>
+        <div class="card-note">Your recorded income</div>
+    </div>
 
                 <div class="card paid-card">
                     <div class="card-label">PAID BILLS</div>
@@ -975,77 +1159,49 @@
 
         </section>
 
-
-        <!-- Recent Transactions -->
+        <!-- Recent Income -->
 
         <section>
 
             <div class="section-heading">
-
                 <div>
-                    <h2>Recent Transactions</h2>
-                    <p>Your latest five recorded bills.</p>
+                    <h2>Recent Income</h2>
+                    <p>Your latest five recorded income entries.</p>
                 </div>
 
-                <a href="{% url 'bill_list' %}" class="btn view-btn">
+                <a href="{% url 'income_list' %}" class="btn view-btn">
                     View All
                 </a>
-
             </div>
 
             <div class="bills-container">
-
                 <table>
-
                     <thead>
                         <tr>
-                            <th>Bill Name</th>
+                            <th>Income Source</th>
                             <th>Category</th>
                             <th>Amount</th>
-                            <th>Due Date</th>
-                            <th>Status</th>
+                            <th>Date</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
-                        {% for bill in bills %}
-
+                        {% for income in recent_income %}
                             <tr>
-                                <td class="bill-name">{{ bill.name }}</td>
-                                <td>{{ bill.category }}</td>
-                                <td class="amount">
-                                    ₹{{ bill.amount }}
-                                </td>
-                                <td>{{ bill.due_date|date:"d M Y" }}</td>
-
-                                <td>
-                                    {% if bill.status == "Paid" %}
-                                        <span class="status status-paid">
-                                            Paid
-                                        </span>
-                                    {% else %}
-                                        <span class="status status-unpaid">
-                                            Unpaid
-                                        </span>
-                                    {% endif %}
-                                </td>
+                                <td class="bill-name">{{ income.source }}</td>
+                                <td>{{ income.category }}</td>
+                                <td class="amount">+ ₹{{ income.amount|floatformat:2 }}</td>
+                                <td>{{ income.date|date:"d M Y" }}</td>
                             </tr>
-
                         {% empty %}
-
                             <tr>
-                                <td colspan="5" class="empty">
-                                    No bills available. Add your first bill!
+                                <td colspan="4" class="empty">
+                                    No income records available. Add your first income!
                                 </td>
                             </tr>
-
                         {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
 
         </section>

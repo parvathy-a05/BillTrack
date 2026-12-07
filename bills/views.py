@@ -1,5 +1,6 @@
 import calendar
 from datetime import date
+
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -7,8 +8,8 @@ from django.db.models import Sum, Q
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
-from .models import Bill, Subscription, MonthlyBudget
-from .forms import SubscriptionForm, MonthlyBudgetForm
+from .models import Bill, Subscription, MonthlyBudget, Income
+from .forms import SubscriptionForm, MonthlyBudgetForm, IncomeForm
 
 
 # LAB 4: HOME PAGE AND ADVANCED DASHBOARD
@@ -16,26 +17,30 @@ from .forms import SubscriptionForm, MonthlyBudgetForm
 @login_required(login_url='login')
 def home(request):
 
-    # Get bills belonging to the logged-in user
     bills = Bill.objects.filter(
         user=request.user
     ).order_by("-created_at")
 
-    # Basic dashboard calculations
     total_bills = bills.count()
-
     total_expenses = bills.aggregate(
         total=Sum('amount')
     )['total'] or 0
 
     paid_bills = bills.filter(status="Paid").count()
-
     unpaid_bills = bills.filter(status="Unpaid").count()
 
     today = timezone.localdate()
 
-    # LAB 8: MONTHLY BUDGET CALCULATIONS
+    total_income = Income.objects.filter(
+        user=request.user
+    ).aggregate(total=Sum('amount'))['total'] or 0
 
+    # RECENT INCOME RECORDS
+    recent_income = Income.objects.filter(
+        user=request.user
+    ).order_by('-date', '-created_at')[:5]
+
+    # MONTHLY BUDGET CALCULATIONS
     monthly_budget = MonthlyBudget.objects.filter(
         user=request.user,
         month=today.month,
@@ -50,21 +55,16 @@ def home(request):
     )['total'] or 0
 
     if monthly_budget:
-
         budget_remaining = monthly_budget.amount - monthly_expenses
-
         budget_percentage = (
             float(monthly_expenses / monthly_budget.amount * 100)
             if monthly_budget.amount > 0 else 0
         )
-
     else:
-
         budget_remaining = 0
         budget_percentage = 0
 
-    # LAB 7: UPCOMING SUBSCRIPTION RENEWALS
-
+    # UPCOMING SUBSCRIPTION RENEWALS
     subscriptions = Subscription.objects.filter(
         user=request.user,
         status='Active',
@@ -72,12 +72,11 @@ def home(request):
         next_renewal__lte=today + timezone.timedelta(days=30)
     ).order_by('next_renewal')
 
-    # Renewals within the next 7 days
     urgent_renewals = subscriptions.filter(
         next_renewal__lte=today + timezone.timedelta(days=7)
     )
 
-    # Monthly expenses for the last 6 months
+    # MONTHLY EXPENSES FOR THE LAST 6 MONTHS
     monthly_data = bills.annotate(
         month=TruncMonth('due_date')
     ).values('month').annotate(
@@ -93,21 +92,18 @@ def home(request):
     monthly_totals = []
 
     for offset in range(5, -1, -1):
-
         month_index = today.year * 12 + today.month - 1 - offset
-
         year = month_index // 12
         month = month_index % 12 + 1
 
         monthly_labels.append(
             timezone.datetime(year, month, 1).strftime('%b %Y')
         )
-
         monthly_totals.append(
             monthly_map.get((year, month), 0)
         )
 
-    # Category-wise expenses
+    # CATEGORY-WISE EXPENSES
     category_data = bills.values(
         'category'
     ).annotate(
@@ -117,51 +113,43 @@ def home(request):
     category_labels = [
         item['category'] for item in category_data
     ]
-
     category_totals = [
         float(item['total']) for item in category_data
     ]
 
-    # Upcoming unpaid bills
+    # UPCOMING UNPAID BILLS
     upcoming_bills = bills.filter(
         status="Unpaid",
         due_date__gte=today
     ).order_by('due_date')[:5]
 
-    # Count overdue unpaid bills
     overdue_bills = bills.filter(
         status="Unpaid",
         due_date__lt=today
     ).count()
 
-    # Dashboard information
+    # DASHBOARD INFORMATION
     context = {
         "username": request.user.username,
         "bills": bills[:5],
-
         "total_bills": total_bills,
         "total_expenses": total_expenses,
         "paid_bills": paid_bills,
         "unpaid_bills": unpaid_bills,
-
         "monthly_labels": monthly_labels,
         "monthly_totals": monthly_totals,
-
         "category_labels": category_labels,
         "category_totals": category_totals,
-
         "upcoming_bills": upcoming_bills,
         "overdue_bills": overdue_bills,
-
-        # Subscription renewal information
         "upcoming_subscriptions": subscriptions,
         "urgent_renewals": urgent_renewals,
-
-        # Monthly Budget Information
         "monthly_budget": monthly_budget,
         "monthly_expenses": monthly_expenses,
         "budget_remaining": budget_remaining,
         "budget_percentage": budget_percentage,
+        "total_income": total_income,
+        "recent_income": recent_income,
     }
 
     return render(request, "bills/home.html", context)
@@ -172,10 +160,9 @@ def home(request):
 @login_required(login_url='login')
 def bill_list(request):
 
-    # Get bills belonging to the logged-in user
     bills = Bill.objects.filter(user=request.user)
 
-    # SEARCH BY BILL NAME OR CATEGORY
+    # SEARCH
     search_query = request.GET.get('q', '').strip()
 
     if search_query:
@@ -213,7 +200,7 @@ def bill_list(request):
 
     bills = bills.order_by(sort_by)
 
-    # GET AVAILABLE CATEGORIES
+    # AVAILABLE CATEGORIES
     categories = (
         Bill.objects
         .filter(user=request.user)
@@ -224,9 +211,7 @@ def bill_list(request):
 
     # PAGINATION
     paginator = Paginator(bills, 5)
-
     page_number = request.GET.get('page')
-
     page_obj = paginator.get_page(page_number)
 
     context = {
@@ -415,7 +400,6 @@ def subscription_update(request, subscription_id):
             return redirect('subscription_list')
 
     else:
-
         form = SubscriptionForm(instance=subscription)
 
     return render(
@@ -459,7 +443,6 @@ def budget_create(request):
 
         if form.is_valid():
 
-            # Create a new budget or update an existing budget
             MonthlyBudget.objects.update_or_create(
                 user=request.user,
                 month=form.cleaned_data['month'],
@@ -484,6 +467,7 @@ def budget_create(request):
         {'form': form}
     )
 
+
 # LAB 9: PAYMENT CALENDAR
 
 @login_required(login_url='login')
@@ -491,7 +475,7 @@ def payment_calendar(request):
 
     today = timezone.localdate()
 
-    # Get selected month and year
+    # GET SELECTED MONTH AND YEAR
     try:
         month = int(request.GET.get('month', today.month))
         year = int(request.GET.get('year', today.year))
@@ -503,17 +487,18 @@ def payment_calendar(request):
         month = today.month
         year = today.year
 
-    # Get bills belonging to the logged-in user
+    # GET USER'S BILLS FOR THE SELECTED MONTH
     bills = Bill.objects.filter(
         user=request.user,
         due_date__year=year,
         due_date__month=month
     ).order_by('due_date')
 
-    # Group bills by their due date
+    # GROUP BILLS BY DUE DATE
     bills_by_day = {}
 
     for bill in bills:
+
         day = bill.due_date.day
 
         if day not in bills_by_day:
@@ -521,7 +506,7 @@ def payment_calendar(request):
 
         bills_by_day[day].append(bill)
 
-    # Generate calendar weeks
+    # GENERATE CALENDAR WEEKS
     month_calendar = calendar.monthcalendar(year, month)
 
     calendar_weeks = []
@@ -546,7 +531,7 @@ def payment_calendar(request):
 
         calendar_weeks.append(week_data)
 
-    # Previous and next month
+    # PREVIOUS AND NEXT MONTH
     previous_month = 12 if month == 1 else month - 1
     previous_year = year - 1 if month == 1 else year
 
@@ -567,4 +552,108 @@ def payment_calendar(request):
         request,
         'bills/payment_calendar.html',
         context
+    )
+
+
+# NEW FEATURE: INCOME MANAGEMENT
+
+@login_required(login_url='login')
+def income_list(request):
+
+    incomes = Income.objects.filter(
+        user=request.user
+    ).order_by('-date', '-created_at')
+
+    total_income = incomes.aggregate(
+        total=Sum('amount')
+    )['total'] or 0
+
+    return render(
+        request,
+        'bills/income_list.html',
+        {
+            'incomes': incomes,
+            'total_income': total_income,
+        }
+    )
+
+
+@login_required(login_url='login')
+def income_create(request):
+
+    if request.method == 'POST':
+
+        form = IncomeForm(request.POST)
+
+        if form.is_valid():
+
+            income = form.save(commit=False)
+            income.user = request.user
+            income.save()
+
+            return redirect('income_list')
+
+    else:
+        form = IncomeForm()
+
+    return render(
+        request,
+        'bills/income_create.html',
+        {
+            'form': form,
+            'title': 'Add Income',
+        }
+    )
+
+
+@login_required(login_url='login')
+def income_update(request, income_id):
+
+    income = get_object_or_404(
+        Income,
+        id=income_id,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+
+        form = IncomeForm(
+            request.POST,
+            instance=income
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect('income_list')
+
+    else:
+        form = IncomeForm(instance=income)
+
+    return render(
+        request,
+        'bills/income_update.html',
+        {
+            'form': form,
+            'title': 'Edit Income',
+        }
+    )
+
+
+@login_required(login_url='login')
+def income_delete(request, income_id):
+
+    income = get_object_or_404(
+        Income,
+        id=income_id,
+        user=request.user
+    )
+
+    if request.method == 'POST':
+        income.delete()
+        return redirect('income_list')
+
+    return render(
+        request,
+        'bills/income_delete.html',
+        {'income': income}
     )

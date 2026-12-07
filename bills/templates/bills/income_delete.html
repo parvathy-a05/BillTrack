@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Income | BillTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 100px auto;
+            background: #151f30;
+            border: 1px solid #713044;
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #fca5a5;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .income-name {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        button:hover {
+            background: #b91c1c;
+        }
+
+        .cancel {
+            display: inline-block;
+            margin-left: 15px;
+            color: #38bdf8;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Delete Income?</h1>
+
+    <p>
+        Are you sure you want to delete
+        <span class="income-name">{{ income.source }}</span>
+        worth ₹{{ income.amount }}?
+    </p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Yes, Delete</button>
+
+        <a href="{% url 'income_list' %}" class="cancel">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+</body>
+</html>

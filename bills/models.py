@@ -126,3 +126,47 @@ class MonthlyBudget(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.month}/{self.year} Budget"
+
+# NEW FEATURE: INCOME MANAGEMENT
+
+class Income(models.Model):
+
+    INCOME_CATEGORIES = [
+        ('Salary', 'Salary'),
+        ('Freelance', 'Freelance'),
+        ('Business', 'Business'),
+        ('Investment', 'Investment'),
+        ('Gift', 'Gift'),
+        ('Other', 'Other'),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='incomes'
+    )
+
+    source = models.CharField(max_length=100)
+
+    category = models.CharField(
+        max_length=20,
+        choices=INCOME_CATEGORIES,
+        default='Other'
+    )
+
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    date = models.DateField()
+
+    description = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.source} - {self.amount}"
